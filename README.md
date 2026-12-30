@@ -1,6 +1,6 @@
 # Airflow Data Quality DAGs
 
-> A production-style Airflow DAG for gating daily orders data on explicit quality contracts.
+> An Airflow DAG with tested quality-rule helpers for daily orders partitions. Full runtime integration is not yet verified.
 
 ![Airflow](https://img.shields.io/badge/Apache%20Airflow-2.8%2B-017CEE?logo=apacheairflow&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -39,7 +39,10 @@ To run the DAG in Airflow, install `requirements.txt`, copy the `dags/` director
 
 - Add freshness thresholds from a data contract registry.
 - Publish quality metrics to Prometheus and alert on repeated failures.
-- Add a downstream dataset publication task only after checks pass.
+- The downstream publish task now writes an idempotent partition-readiness marker only after checks pass.
+
+## Freshness and missing partitions
+The gate rejects empty partitions and compares MAX(ingested_at) with data_interval_end minus six hours. This is an example midnight-UTC deadline for the 06:00 schedule; configure it to your actual load contract. Timestamps must be timezone-aware. catchup=False prevents an initial historical backlog; trigger specific backfills deliberately. Current CI tests pure helpers, not the full Airflow DAG or a real PostgreSQL deployment. Docker/Airflow integration remains required before deployment.
 - Add warehouse-specific adapters for BigQuery and Snowflake.
 
 ## Why it matters
